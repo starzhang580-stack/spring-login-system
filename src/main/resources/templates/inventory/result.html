@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head th:replace="~{inventory/fragments/saas-layout :: head(${pageTitle})}"></head>
+<body class="bg-gpt-bg text-gpt-text min-h-screen antialiased">
+
+<div th:replace="~{inventory/fragments/saas-layout :: sidebar(${activePage})}"></div>
+
+<main class="ml-64 min-h-screen p-8 saas-scroll">
+    <header class="mb-8 flex flex-wrap items-end justify-between gap-4 animate-fade-in-up">
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight">库存分析报告</h1>
+            <p class="text-gpt-muted text-sm mt-1">
+                货架库存低于 <span class="text-gpt-accent font-medium" th:text="${threshold}">20</span> 的商品已标红预警
+            </p>
+        </div>
+        <div class="flex gap-2">
+            <a th:href="@{/inventory/upload}"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gpt-accent hover:bg-gpt-accent-hover text-white text-sm font-medium transition-all hover:-translate-y-0.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                重新上传
+            </a>
+        </div>
+    </header>
+
+    <!-- 统计面板 -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
+        <div class="stat-card animate-fade-in-up animate-delay-1 rounded-2xl border border-gpt-border p-5">
+            <p class="text-gpt-muted text-xs uppercase tracking-wider mb-2">商品总数</p>
+            <p class="text-3xl font-bold" th:text="${totalCount}">0</p>
+            <p class="text-gpt-muted text-xs mt-2">已解析 SKU</p>
+        </div>
+        <div class="stat-card animate-fade-in-up animate-delay-2 rounded-2xl border border-red-500/30 p-5">
+            <p class="text-red-400/80 text-xs uppercase tracking-wider mb-2">需要补货</p>
+            <p class="text-3xl font-bold text-red-400" th:text="${lowStockCount}">0</p>
+            <p class="text-gpt-muted text-xs mt-2">货架 &lt; <span th:text="${threshold}">20</span></p>
+        </div>
+        <div class="stat-card animate-fade-in-up animate-delay-3 rounded-2xl border border-gpt-accent/30 p-5">
+            <p class="text-gpt-accent/80 text-xs uppercase tracking-wider mb-2">库存正常</p>
+            <p class="text-3xl font-bold text-gpt-accent" th:text="${normalStockCount}">0</p>
+            <p class="text-gpt-muted text-xs mt-2">无需补货</p>
+        </div>
+        <div class="stat-card animate-fade-in-up animate-delay-4 rounded-2xl border border-indigo-500/30 p-5">
+            <p class="text-indigo-400/80 text-xs uppercase tracking-wider mb-2">平均货架库存</p>
+            <p class="text-3xl font-bold text-indigo-300" th:text="${avgShelfStock}">0</p>
+            <p class="text-gpt-muted text-xs mt-2">仓库合计 <span th:text="${totalWarehouseStock}">0</span></p>
+        </div>
+    </div>
+
+    <!-- 图表区 -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="chart-card animate-fade-in-up rounded-2xl border border-gpt-border p-6">
+            <h2 class="text-sm font-medium mb-1">库存状态分布</h2>
+            <p class="text-gpt-muted text-xs mb-4">补货 vs 正常占比</p>
+            <div class="h-64 relative">
+                <canvas id="statusPieChart"></canvas>
+            </div>
+        </div>
+        <div class="chart-card animate-fade-in-up animate-delay-1 rounded-2xl border border-gpt-border p-6">
+            <h2 class="text-sm font-medium mb-1">库存对比</h2>
+            <p class="text-gpt-muted text-xs mb-4">货架 / 仓库库存柱状图（低库存红色）</p>
+            <div class="h-64 relative">
+                <canvas id="shelfBarChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 数据表格 -->
+    <div class="animate-fade-in-up animate-delay-2 rounded-2xl border border-gpt-border bg-gpt-card overflow-hidden">
+        <div class="px-6 py-4 border-b border-gpt-border flex items-center justify-between">
+            <h2 class="font-medium text-sm">明细数据</h2>
+            <span class="text-xs text-gpt-muted px-3 py-1 rounded-full bg-gpt-hover"
+                  th:text="'共 ' + ${totalCount} + ' 条记录'">共 0 条</span>
+        </div>
+        <div class="overflow-x-auto saas-scroll">
+            <table class="w-full text-sm">
+                <thead>
+                <tr class="text-gpt-muted text-xs uppercase tracking-wider border-b border-gpt-border">
+                    <th class="px-6 py-3 text-left font-medium">#</th>
+                    <th class="px-6 py-3 text-left font-medium">商品名称</th>
+                    <th class="px-6 py-3 text-right font-medium">货架库存</th>
+                    <th class="px-6 py-3 text-right font-medium">仓库库存</th>
+                    <th class="px-6 py-3 text-center font-medium">预警状态</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item, stat : ${items}"
+                    th:classappend="${item.needRestock} ? 'table-row-low border-b border-gpt-border/50' : 'border-b border-gpt-border/50 hover:bg-gpt-hover/50 transition-colors'"
+                    class="animate-fade-in-up"
+                    th:style="|animation-delay: ${stat.index * 0.04}s|">
+                    <td class="px-6 py-4 text-gpt-muted" th:text="${stat.count}">1</td>
+                    <td class="px-6 py-4 font-medium" th:text="${item.productName}">商品</td>
+                    <td class="px-6 py-4 text-right tabular-nums"
+                        th:classappend="${item.needRestock} ? 'text-red-400 font-semibold' : ''"
+                        th:text="${item.shelfStock}">0</td>
+                    <td class="px-6 py-4 text-right tabular-nums text-gpt-muted" th:text="${item.warehouseStock}">0</td>
+                    <td class="px-6 py-4 text-center">
+                        <span th:if="${item.needRestock}"
+                              class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-red-500/20 text-red-400 border border-red-500/30">
+                            <span class="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse"></span>
+                            <span th:text="${item.alertMessage}">需要补货</span>
+                        </span>
+                        <span th:unless="${item.needRestock}"
+                              class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-gpt-accent/15 text-gpt-accent border border-gpt-accent/30"
+                              th:text="${item.alertMessage}">库存正常</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/inventory-charts.js}"></script>
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', () => {
+        initInventoryCharts({
+            labels: /*[[${chartLabels}]]*/ [],
+            shelfStocks: /*[[${shelfStocks}]]*/ [],
+            warehouseStocks: /*[[${warehouseStocks}]]*/ [],
+            lowStockCount: /*[[${lowStockCount}]]*/ 0,
+            normalStockCount: /*[[${normalStockCount}]]*/ 0,
+            threshold: /*[[${threshold}]]*/ 20
+        });
+    });
+</script>
+</body>
+</html>

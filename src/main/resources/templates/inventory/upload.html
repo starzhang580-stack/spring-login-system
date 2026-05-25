@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head th:replace="~{inventory/fragments/saas-layout :: head(${pageTitle})}"></head>
+<body class="bg-gpt-bg text-gpt-text min-h-screen antialiased">
+
+<div th:replace="~{inventory/fragments/saas-layout :: sidebar(${activePage})}"></div>
+
+<main class="ml-64 min-h-screen p-8">
+    <!-- 顶栏 -->
+    <header class="mb-8 animate-fade-in-up">
+        <h1 class="text-2xl font-semibold tracking-tight">上传 Excel 分析</h1>
+        <p class="text-gpt-muted text-sm mt-1">拖拽或选择文件，AI 驱动式库存预警面板将即时生成报告</p>
+    </header>
+
+    <div class="max-w-3xl mx-auto space-y-6">
+        <!-- 错误提示 -->
+        <div th:if="${error}"
+             class="animate-fade-in-up rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-red-300 text-sm flex items-center gap-2">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span th:text="${error}"></span>
+        </div>
+
+        <!-- 格式说明卡片 -->
+        <div class="animate-fade-in-up animate-delay-1 rounded-2xl border border-gpt-border bg-gpt-card p-6">
+            <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-xl bg-gpt-accent/15 flex items-center justify-center text-gpt-accent shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="font-medium text-sm mb-2">Excel 格式规范</h2>
+                    <ul class="text-gpt-muted text-sm space-y-1">
+                        <li>· 第 1 列：商品名称</li>
+                        <li>· 第 2 列：货架库存</li>
+                        <li>· 第 3 列：仓库库存</li>
+                    </ul>
+                    <p class="text-sm mt-3 text-gpt-muted">
+                        预警阈值：货架库存 &lt; <span class="text-red-400 font-medium">20</span> →
+                        <span class="text-red-400">需要补货</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 上传卡片 -->
+        <div class="animate-fade-in-up animate-delay-2 rounded-2xl border border-gpt-border bg-gpt-card p-8">
+            <form th:action="@{/inventory/upload}" method="post" enctype="multipart/form-data">
+                <div id="uploadDropzone"
+                     class="upload-dropzone rounded-2xl border-2 border-dashed border-gpt-border p-12 text-center cursor-pointer"
+                     onclick="document.getElementById('excelFile').click()">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-gpt-accent/15 flex items-center justify-center mb-4">
+                        <svg class="w-8 h-8 text-gpt-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                  d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                        </svg>
+                    </div>
+                    <p class="text-gpt-text font-medium mb-1">拖放 Excel 到此处</p>
+                    <p class="text-gpt-muted text-sm mb-4">或点击选择 .xlsx / .xls 文件</p>
+                    <p id="fileName" class="hidden text-gpt-accent text-sm font-medium mb-4"></p>
+                    <input type="file" id="excelFile" name="file" accept=".xlsx,.xls" required
+                           class="hidden" onclick="event.stopPropagation()">
+                    <button type="submit"
+                            onclick="event.stopPropagation()"
+                            class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gpt-accent hover:bg-gpt-accent-hover text-white font-medium text-sm transition-all duration-200 hover:shadow-lg hover:shadow-gpt-accent/20 hover:-translate-y-0.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        开始智能分析
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 特性卡片 -->
+        <div class="grid grid-cols-3 gap-4 animate-fade-in-up animate-delay-3">
+            <div class="rounded-2xl border border-gpt-border bg-gpt-card p-4 text-center">
+                <p class="text-2xl font-bold text-gpt-accent">POI</p>
+                <p class="text-xs text-gpt-muted mt-1">Excel 解析</p>
+            </div>
+            <div class="rounded-2xl border border-gpt-border bg-gpt-card p-4 text-center">
+                <p class="text-2xl font-bold text-indigo-400">实时</p>
+                <p class="text-xs text-gpt-muted mt-1">预警检测</p>
+            </div>
+            <div class="rounded-2xl border border-gpt-border bg-gpt-card p-4 text-center">
+                <p class="text-2xl font-bold text-amber-400">可视化</p>
+                <p class="text-xs text-gpt-muted mt-1">图表报告</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script th:src="@{/js/inventory-charts.js}"></script>
+</body>
+</html>

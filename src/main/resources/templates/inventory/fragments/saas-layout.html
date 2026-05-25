@@ -1,0 +1,71 @@
+<head th:fragment="head(pageTitle)" xmlns:th="http://www.thymeleaf.org">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">库存预警</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gpt: {
+                            bg: '#0d0d0d',
+                            sidebar: '#171717',
+                            card: '#212121',
+                            hover: '#2f2f2f',
+                            border: '#2f2f2f',
+                            muted: '#8e8e8e',
+                            text: '#ececec',
+                            accent: '#10a37f',
+                            'accent-hover': '#0d8f6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link th:href="@{/css/inventory-saas.css}" rel="stylesheet">
+</head>
+
+<aside th:fragment="sidebar(activePage)" xmlns:th="http://www.thymeleaf.org"
+       class="fixed inset-y-0 left-0 z-40 w-64 bg-gpt-sidebar border-r border-gpt-border flex flex-col animate-fade-in-up">
+    <div class="p-5 border-b border-gpt-border">
+        <a th:href="@{/}" class="flex items-center gap-3 group">
+            <div class="w-9 h-9 rounded-xl bg-gpt-accent/20 flex items-center justify-center text-gpt-accent group-hover:bg-gpt-accent/30 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                </svg>
+            </div>
+            <div>
+                <p class="font-semibold text-sm text-gpt-text">StockPulse</p>
+                <p class="text-xs text-gpt-muted">智能库存预警</p>
+            </div>
+        </a>
+    </div>
+    <nav class="flex-1 p-3 space-y-1">
+        <a th:href="@{/inventory/upload}"
+           th:classappend="${activePage == 'upload'} ? 'bg-gpt-hover text-white' : 'text-gpt-muted hover:bg-gpt-hover hover:text-gpt-text'"
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+            </svg>
+            上传分析
+        </a>
+        <span th:if="${activePage == 'result'}"
+              class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-gpt-hover text-white">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+            分析结果
+        </span>
+    </nav>
+    <div class="p-4 border-t border-gpt-border">
+        <a th:href="@{/}"
+           class="flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-gpt-muted hover:text-gpt-text hover:bg-gpt-hover transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            返回首页
+        </a>
+    </div>
+</aside>

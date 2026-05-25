@@ -1,0 +1,47 @@
+.ocr-preview-box {
+    max-height: 480px;
+    overflow: auto;
+    background: #f8f9fa;
+    border-radius: 0.75rem;
+    border: 1px solid #dee2e6;
+}
+
+.ocr-preview-box img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+.ocr-text-result {
+    min-height: 280px;
+    max-height: 480px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    background: #1e293b;
+    color: #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+}
+
+.upload-preview-wrap {
+    display: none;
+    border: 2px dashed #0d6efd33;
+    border-radius: 0.75rem;
+    padding: 1rem;
+    background: #f8f9fa;
+}
+
+.upload-preview-wrap.show {
+    display: block;
+}
+
+.upload-preview-wrap img {
+    max-height: 200px;
+    max-width: 100%;
+    border-radius: 0.5rem;
+}
